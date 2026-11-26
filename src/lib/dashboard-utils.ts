@@ -62,29 +62,55 @@ export function splitEventsUpcoming(events: any[]) {
  * pending today. Overdue doses remain available from Salud, where they can be
  * reviewed deliberately.
  */
-export function nextUpcomingMedicationIntakesByMember(medications: any[], now = new Date()) {
+export function nextUpcomingMedicationIntakesByMember(
+  medications: any[],
+  now = new Date(),
+) {
   const nowMs = now.getTime();
   const maxMs = nowMs + 24 * 60 * 60 * 1000;
-  const nextByMember = new Map<string, any>();
+  const result: any[] = [];
+  const seen = new Set<string>();
 
   for (const medication of medications ?? []) {
-    const memberId = medication.member_id as string | undefined;
-    if (!memberId) continue;
+    // Una medicación silenciada no debe aparecer en la tarjeta SALUD.
+    if (medication.reminders_enabled === false) {
+      continue;
+    }
 
     for (const intake of medication.medication_intakes ?? []) {
-      if (intake.status !== "pending") continue;
-      const scheduledAt = new Date(intake.scheduled_for).getTime();
-      if (!Number.isFinite(scheduledAt) || scheduledAt < nowMs || scheduledAt >= maxMs) continue;
-
-      const current = nextByMember.get(memberId);
-      if (!current || scheduledAt < new Date(current.scheduled_for).getTime()) {
-        nextByMember.set(memberId, { ...intake, medication });
+      if (intake.status !== "pending") {
+        continue;
       }
+
+      const scheduledMs = new Date(
+        intake.scheduled_for,
+      ).getTime();
+
+      if (
+        !Number.isFinite(scheduledMs)
+        || scheduledMs < nowMs
+        || scheduledMs >= maxMs
+      ) {
+        continue;
+      }
+
+      if (seen.has(intake.id)) {
+        continue;
+      }
+
+      seen.add(intake.id);
+
+      result.push({
+        ...intake,
+        medication,
+      });
     }
   }
 
-  return Array.from(nextByMember.values()).sort(
-    (a: any, b: any) => new Date(a.scheduled_for).getTime() - new Date(b.scheduled_for).getTime(),
+  return result.sort(
+    (a: any, b: any) =>
+      new Date(a.scheduled_for).getTime()
+      - new Date(b.scheduled_for).getTime(),
   );
 }
 
