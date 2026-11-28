@@ -57,10 +57,9 @@ export function splitEventsUpcoming(events: any[]) {
 }
 
 /**
- * Returns the next pending dose for each household member. The Dashboard is a
- * "next" view, so overdue records must not hide a later dose that is still
- * pending today. Overdue doses remain available from Salud, where they can be
- * reviewed deliberately.
+ * Returns every pending dose that is overdue or scheduled in the next 24 hours.
+ * An overdue dose remains actionable until it is recorded, so it must not be
+ * hidden merely because its scheduled time has passed.
  */
 export function nextUpcomingMedicationIntakesByMember(
   medications: any[],
@@ -72,11 +71,6 @@ export function nextUpcomingMedicationIntakesByMember(
   const seen = new Set<string>();
 
   for (const medication of medications ?? []) {
-    // Una medicación silenciada no debe aparecer en la tarjeta SALUD.
-    if (medication.reminders_enabled === false) {
-      continue;
-    }
-
     for (const intake of medication.medication_intakes ?? []) {
       if (intake.status !== "pending") {
         continue;
@@ -88,7 +82,6 @@ export function nextUpcomingMedicationIntakesByMember(
 
       if (
         !Number.isFinite(scheduledMs)
-        || scheduledMs < nowMs
         || scheduledMs >= maxMs
       ) {
         continue;

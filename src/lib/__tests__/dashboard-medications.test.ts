@@ -4,7 +4,7 @@ import { medicationDashboardDayLabel, nextUpcomingMedicationIntakesByMember } fr
 describe("nextUpcomingMedicationIntakesByMember", () => {
   const now = new Date("2026-09-12T10:00:00.000Z");
 
-  it("does not surface a stale pending dose instead of tonight's dose", () => {
+  it("keeps an overdue pending dose together with the next dose", () => {
     const results = nextUpcomingMedicationIntakesByMember(
       [
         {
@@ -19,11 +19,10 @@ describe("nextUpcomingMedicationIntakesByMember", () => {
       now,
     );
 
-    expect(results).toHaveLength(1);
-    expect(results[0].id).toBe("tonight");
+    expect(results.map((intake) => intake.id)).toEqual(["old", "tonight"]);
   });
 
-  it("keeps only one upcoming pending dose per member", () => {
+  it("keeps every pending dose for the same member", () => {
     const results = nextUpcomingMedicationIntakesByMember(
       [
         {
@@ -37,7 +36,28 @@ describe("nextUpcomingMedicationIntakesByMember", () => {
       now,
     );
 
-    expect(results.map((intake) => intake.id)).toEqual(["first"]);
+    expect(results.map((intake) => intake.id)).toEqual(["first", "later"]);
+  });
+
+  it("does not show a dose scheduled beyond the next 24 hours", () => {
+    const results = nextUpcomingMedicationIntakesByMember(
+      [{ member_id: "luz", medication_intakes: [
+        { id: "later", status: "pending", scheduled_for: "2026-09-13T10:01:00.000Z" },
+      ] }],
+      now,
+    );
+
+    expect(results).toHaveLength(0);
+  });
+
+  it("does not duplicate an intake returned more than once", () => {
+    const intake = { id: "same", status: "pending", scheduled_for: "2026-09-12T12:00:00.000Z" };
+    const results = nextUpcomingMedicationIntakesByMember(
+      [{ member_id: "luz", medication_intakes: [intake, intake] }],
+      now,
+    );
+
+    expect(results.map((item) => item.id)).toEqual(["same"]);
   });
 });
 

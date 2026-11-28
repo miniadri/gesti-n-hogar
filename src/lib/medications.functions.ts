@@ -218,11 +218,55 @@ export async function generateUpcomingIntakes(
   return { generated: inserts.length };
 }
 
+/**
+ * Silenced medication is still visible and actionable, but an unprocessed dose
+ * must not accumulate forever. At the start of a new local medication day,
+ * close only the previous day's pending doses as skipped.
+ */
+export async function rolloverSilencedPendingIntakes(supabase: any) {
+  const { data: pending, error } = await supabase
+    .from("medication_intakes")
+    .select("id, scheduled_for, medications!inner(reminders_enabled, timezone)")
+    .eq("status", "pending")
+    .eq("medications.reminders_enabled", false);
+  if (error) throw error;
+
+  const now = new Date();
+  let rolledOver = 0;
+  for (const intake of pending ?? []) {
+    const timezone = intake.medications?.timezone || "UTC";
+    const scheduledDay = new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date(intake.scheduled_for));
+    const currentDay = new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(now);
+    if (scheduledDay >= currentDay) continue;
+
+    const { error: updateError } = await supabase
+      .from("medication_intakes")
+      .update({ status: "skipped", taken_at: now.toISOString() })
+      .eq("id", intake.id)
+      .eq("status", "pending");
+    if (updateError) throw updateError;
+    rolledOver += 1;
+  }
+  return { rolledOver };
+}
+
 export const listMedications = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const householdId = await context.supabase.rpc("current_household");
     if (!householdId.data) throw new Error("No household");
+
+    await rolloverSilencedPendingIntakes(context.supabase);
 
     const { data, error } = await context.supabase
       .from("medications")

@@ -7,6 +7,16 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "v1.06",
+    title: "Tomas atrasadas y medicación silenciada",
+    date: "2026-11-28",
+    highlights: [
+      "El Dashboard muestra todas las tomas pendientes atrasadas y las programadas en las próximas 24 horas.",
+      "Las medicaciones silenciadas siguen siendo gestionables, pero no generan avisos Push ni Telegram.",
+      "Las tomas pendientes de medicaciones silenciadas se omiten automáticamente al pasar al día siguiente.",
+    ],
+  },
+  {
     version: "v1.03 a v1.05",
     title: "Correcciones",
     date: "2026-11-16",

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import webPush from "web-push";
 import { requireSupabaseAdminEnv } from "@/integrations/supabase/env.server";
-import { generateUpcomingIntakes } from "@/lib/medications.functions";
+import { generateUpcomingIntakes, rolloverSilencedPendingIntakes } from "@/lib/medications.functions";
 
 export const Route = createFileRoute("/api/public/hooks/medication-reminders")({
   server: {
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/api/public/hooks/medication-reminders")({
           auth: { persistSession: false, autoRefreshToken: false },
         });
 
+        const rollover = await rolloverSilencedPendingIntakes(supabase);
         const generation = await generateIntakesForActiveMedications(supabase);
         const now = new Date().toISOString();
         const { data: intakes, error } = await supabase
@@ -171,6 +172,7 @@ export const Route = createFileRoute("/api/public/hooks/medication-reminders")({
           generation_errors: generation.errors,
           reminded: results.length,
           escalated: escalated.length,
+          rolled_over: rollover.rolledOver,
         });
       },
     },
@@ -181,8 +183,6 @@ async function generateIntakesForActiveMedications(supabase: any) {
   const { data: meds, error } = await supabase
     .from("medications")
     .select("id, household_id")
-    .eq("reminders_enabled", true);
-
   if (error) {
     console.error("Medication intake generation lookup failed", error);
     return { generated: 0, errors: 1 };
