@@ -38,6 +38,10 @@ export const es = {
     generic: "Algo salió mal.",
     pageDidNotLoad: "Esta página no cargó",
     pageDidNotLoadHint: "Algo salió mal. Puedes intentar refrescar o volver al inicio.",
+    errorCode: "Error",
+    copyReport: "Copiar informe",
+    reportCopied: "Informe copiado",
+    technicalDetails: "Detalles técnicos",
     notFoundTitle: "Página no encontrada",
     notFoundHint: "La página que buscas no existe o ha sido movida.",
     saveFailed: "Error al guardar",
@@ -155,7 +159,8 @@ export const es = {
     telegram: {
       title: "Telegram",
       description: "Recibe recordatorios de medicación por Telegram.",
-      instructions: "Abre el bot de HomeSync en Telegram y envía /start, luego pulsa el botón de abajo para vincular este chat.",
+      instructions:
+        "Abre el bot de HomeSync en Telegram y envía /start, luego pulsa el botón de abajo para vincular este chat.",
       link: "Vincular chat de Telegram",
       linked: "Chat vinculado",
       unlink: "Desvincular",

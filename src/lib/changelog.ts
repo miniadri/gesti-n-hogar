@@ -7,6 +7,18 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "v1.07",
+    title: "Diagnóstico de errores",
+    date: "2026-12-12",
+    highlights: [
+      "La pantalla de error muestra un código interno (HS-xxx) y un informe técnico copiable.",
+      "Se distingue falta de conexión, caché o despliegue incompleto, sesión, permisos, base de datos y configuración.",
+      "El reintento recarga la aplicación cuando el fallo proviene de una parte del código que no se pudo cargar.",
+      "Las páginas HTML se revalidan para evitar mezclar versiones antiguas y nuevas tras un despliegue.",
+      "La lista completa de códigos está disponible en Ajustes → Diagnóstico.",
+    ],
+  },
+  {
     version: "v1.06",
     title: "Tomas atrasadas y medicación silenciada",
     date: "2026-11-28",
@@ -20,9 +32,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "v1.03 a v1.05",
     title: "Correcciones",
     date: "2026-11-16",
-    highlights: [
-      "Cambios internos para añadir Eroski y futuras tiendas.",
-    ],
+    highlights: ["Cambios internos para añadir Eroski y futuras tiendas."],
   },
   {
     version: "v1.02",

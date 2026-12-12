@@ -24,11 +24,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getDiagnostics, runDiagnosticTest } from "@/lib/diagnostics.functions";
+import { getErrorCodeReference } from "@/lib/error-diagnostics";
 
 const diagnosticsQueryOptions = queryOptions({
   queryKey: ["diagnostics"],
   queryFn: () => getDiagnostics(),
 });
+
+const ERROR_CODE_REFERENCE = getErrorCodeReference("es");
 
 export const Route = createFileRoute("/_authenticated/settings/diagnostics")({
   loader: ({ context }) => context.queryClient.ensureQueryData(diagnosticsQueryOptions),
@@ -55,9 +58,21 @@ function DiagnosticsPage() {
 
       <div className="grid gap-3 md:grid-cols-4">
         <MetricCard icon={Users} label="Miembros" value={data.summary.householdMembers} />
-        <MetricCard icon={Bell} label="Telegram vinculados" value={data.summary.telegramLinkedUsers} />
-        <MetricCard icon={Bell} label="Push de este usuario" value={data.summary.currentUserPushSubscriptions} />
-        <MetricCard icon={ShieldAlert} label="Contactos emergencia" value={data.summary.emergencyContacts} />
+        <MetricCard
+          icon={Bell}
+          label="Telegram vinculados"
+          value={data.summary.telegramLinkedUsers}
+        />
+        <MetricCard
+          icon={Bell}
+          label="Push de este usuario"
+          value={data.summary.currentUserPushSubscriptions}
+        />
+        <MetricCard
+          icon={ShieldAlert}
+          label="Contactos emergencia"
+          value={data.summary.emergencyContacts}
+        />
       </div>
 
       <Card>
@@ -69,7 +84,10 @@ function DiagnosticsPage() {
         </CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-2">
           {data.environment.map((item) => (
-            <div key={item.key} className="flex items-start justify-between gap-4 rounded-lg border p-3">
+            <div
+              key={item.key}
+              className="flex items-start justify-between gap-4 rounded-lg border p-3"
+            >
               <div className="min-w-0">
                 <p className="font-medium">{item.label}</p>
                 <p className="text-xs text-muted-foreground">{item.detail}</p>
@@ -93,14 +111,23 @@ function DiagnosticsPage() {
           <CardContent className="space-y-3">
             <StatusLine
               label="Conexión del usuario actual"
-              ok={data.integrations.googleCalendar.connected && data.integrations.googleCalendar.available}
+              ok={
+                data.integrations.googleCalendar.connected &&
+                data.integrations.googleCalendar.available
+              }
               okText="Conectada"
-              emptyText={data.integrations.googleCalendar.available ? "No conectada" : "No verificable"}
+              emptyText={
+                data.integrations.googleCalendar.available ? "No conectada" : "No verificable"
+              }
               warning={!data.integrations.googleCalendar.available}
             />
             <InfoLine
               label="Diagnóstico"
-              value={data.integrations.googleCalendar.available ? "Consulta completada" : "Prueba funcional desde Calendario"}
+              value={
+                data.integrations.googleCalendar.available
+                  ? "Consulta completada"
+                  : "Prueba funcional desde Calendario"
+              }
             />
           </CardContent>
         </Card>
@@ -126,7 +153,10 @@ function DiagnosticsPage() {
               emptyText="Hay un error registrado"
               warning
             />
-            <InfoLine label="Última sincronización" value={formatDate(data.integrations.homeAssistant.lastSyncedAt)} />
+            <InfoLine
+              label="Última sincronización"
+              value={formatDate(data.integrations.homeAssistant.lastSyncedAt)}
+            />
           </CardContent>
         </Card>
       </div>
@@ -142,10 +172,15 @@ function DiagnosticsPage() {
           <div className="rounded-lg border p-3">
             <p className="text-sm font-medium">Último SOS</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {data.activity.latestSos ? formatDate(data.activity.latestSos.createdAt) : "Sin registros"}
+              {data.activity.latestSos
+                ? formatDate(data.activity.latestSos.createdAt)
+                : "Sin registros"}
             </p>
             {data.activity.latestSos && (
-              <Badge variant={data.activity.latestSos.hasLocation ? "secondary" : "outline"} className="mt-3">
+              <Badge
+                variant={data.activity.latestSos.hasLocation ? "secondary" : "outline"}
+                className="mt-3"
+              >
                 {data.activity.latestSos.hasLocation
                   ? `Con ubicación${data.activity.latestSos.locationAccuracy ? ` · ${Math.round(data.activity.latestSos.locationAccuracy)} m` : ""}`
                   : "Sin ubicación"}
@@ -155,8 +190,12 @@ function DiagnosticsPage() {
 
           <div className="rounded-lg border p-3">
             <p className="text-sm font-medium">Tomas pendientes</p>
-            <p className="mt-1 text-2xl font-semibold">{formatNumber(data.activity.pendingMedicationIntakes)}</p>
-            <p className="text-xs text-muted-foreground">Recordatorios de medicación sin completar</p>
+            <p className="mt-1 text-2xl font-semibold">
+              {formatNumber(data.activity.pendingMedicationIntakes)}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Recordatorios de medicación sin completar
+            </p>
           </div>
 
           <div className="rounded-lg border p-3">
@@ -171,6 +210,34 @@ function DiagnosticsPage() {
                 {data.activity.latestMedicationIntake.status}
               </Badge>
             )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5" />
+            Códigos de error
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Si la aplicación muestra un código HS-xxx, esta es la referencia para saber qué
+            significa. El informe copiable de la pantalla de error no incluye claves ni contraseñas.
+          </p>
+          <div className="divide-y rounded-lg border">
+            {ERROR_CODE_REFERENCE.map((item) => (
+              <div key={item.code} className="flex items-start gap-3 p-3">
+                <Badge variant="outline" className="shrink-0 font-mono">
+                  {item.code}
+                </Badge>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{item.title}</p>
+                  <p className="text-xs text-muted-foreground">{item.hint}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </CardContent>
       </Card>
@@ -242,7 +309,8 @@ function FunctionalTestsCard() {
     {
       key: "sos_reminder",
       label: "Forzar recordatorio SOS",
-      description: "Reenvía ahora el último SOS real pendiente para aislar si falla el cron automático.",
+      description:
+        "Reenvía ahora el último SOS real pendiente para aislar si falla el cron automático.",
       icon: ShieldAlert,
     },
   ];
@@ -297,7 +365,11 @@ function FunctionalTestsCard() {
                   onClick={() => handleRun(test.key)}
                   disabled={running !== null}
                 >
-                  {isRunning ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlayCircle className="mr-2 h-4 w-4" />}
+                  {isRunning ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <PlayCircle className="mr-2 h-4 w-4" />
+                  )}
                   Ejecutar
                 </Button>
               </div>
@@ -321,7 +393,15 @@ function FunctionalTestsCard() {
   );
 }
 
-function MetricCard({ icon: Icon, label, value }: { icon: any; label: string; value: number | null }) {
+function MetricCard({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: any;
+  label: string;
+  value: number | null;
+}) {
   return (
     <Card>
       <CardContent className="flex items-center gap-3 p-4">
@@ -378,7 +458,9 @@ function StatusLine({
   return (
     <div className="flex items-center justify-between gap-4">
       <span className="text-sm text-muted-foreground">{label}</span>
-      <Badge variant={ok ? "secondary" : warning ? "outline" : "destructive"}>{ok ? okText : emptyText}</Badge>
+      <Badge variant={ok ? "secondary" : warning ? "outline" : "destructive"}>
+        {ok ? okText : emptyText}
+      </Badge>
     </div>
   );
 }

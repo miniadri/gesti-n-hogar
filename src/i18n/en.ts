@@ -40,6 +40,10 @@ export const en: Dict = {
     generic: "Something went wrong.",
     pageDidNotLoad: "This page didn't load",
     pageDidNotLoadHint: "Something went wrong. You can refresh or go back home.",
+    errorCode: "Error",
+    copyReport: "Copy report",
+    reportCopied: "Report copied",
+    technicalDetails: "Technical details",
     notFoundTitle: "Page not found",
     notFoundHint: "The page you're looking for doesn't exist or has moved.",
     saveFailed: "Failed to save",
@@ -157,7 +161,8 @@ export const en: Dict = {
     telegram: {
       title: "Telegram",
       description: "Receive medication reminders via Telegram.",
-      instructions: "Open the HomeSync bot in Telegram and send /start, then press the button below to link this chat.",
+      instructions:
+        "Open the HomeSync bot in Telegram and send /start, then press the button below to link this chat.",
       link: "Link Telegram chat",
       linked: "Chat linked",
       unlink: "Unlink",
